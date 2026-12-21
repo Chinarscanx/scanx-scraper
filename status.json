@@ -1,6 +1,6 @@
 {
   "status": "ok",
-  "message": "Synced 2 new item(s).",
-  "new_items": 2,
-  "last_attempt_utc": "2026-12-21T16:01:33.928821+00:00"
+  "message": "Synced - no new items.",
+  "new_items": 0,
+  "last_attempt_utc": "2026-12-21T16:31:21.343927+00:00"
 }
