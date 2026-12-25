@@ -183,6 +183,33 @@
     cursor: pointer;
   }
   #layoutToggleBtn:hover { border-color: var(--muted); }
+  #companyToggleBtn {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  #companyToggleBtn:hover { border-color: var(--muted); }
+  /* Time + star group (used in both layouts of the item's top row) */
+  .ts-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  /* Company line OFF: headline on the left, time + star at the right of the same row */
+  .headline-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .headline-row .headline { flex: 1; min-width: 0; }
+  .headline-row .ts-group { margin-top: 2px; }
   .external-links {
     display: flex;
     gap: 8px;
@@ -388,9 +415,11 @@ html[data-theme="claude-light"] a.headline-link:hover { color: #cc785c; }
 html[data-theme="claude-dark"] a.headline-link:hover { color: #e2916f; }
 html[data-theme="claude-light"] .ext-btn:hover,
 html[data-theme="claude-light"] #layoutToggleBtn:hover,
+html[data-theme="claude-light"] #companyToggleBtn:hover,
 html[data-theme="claude-light"] #themeSelect:hover { border-color: #cc785c; color: #cc785c; }
 html[data-theme="claude-dark"] .ext-btn:hover,
 html[data-theme="claude-dark"] #layoutToggleBtn:hover,
+html[data-theme="claude-dark"] #companyToggleBtn:hover,
 html[data-theme="claude-dark"] #themeSelect:hover { border-color: #e2916f; color: #e2916f; }
 html[data-theme="claude-light"] #watchlistBtn.active { background: #fbeee5; border-color: #cc785c; color: #8a4a30; }
 html[data-theme="claude-dark"] #watchlistBtn.active { background: #2e211c; border-color: #cc785c; color: #e2916f; }
@@ -427,6 +456,7 @@ html[data-theme="claude-dark"] .day-heading { color: #928f86; }
     </select>
     <button id="watchlistBtn" title="Show only starred items">&#9733; Watchlist</button>
     <button id="layoutToggleBtn" title="Switch card/line layout"></button>
+    <button id="companyToggleBtn" title="Show or hide the company name line"></button>
     <select id="themeSelect" title="Switch theme">
       <option value="dark">Dark</option>
       <option value="light">Light</option>
@@ -491,6 +521,24 @@ layoutToggleBtn.addEventListener("click", () => {
   updateLayoutBtnLabel();
 });
 updateLayoutBtnLabel();
+
+// ---------- company name line: on / off (default: off, remembered) ----------
+const companyToggleBtn = document.getElementById("companyToggleBtn");
+let showCompany = false;
+try { showCompany = localStorage.getItem("scanx_show_company") === "1"; } catch (e) {}
+function updateCompanyBtnLabel() {
+  companyToggleBtn.textContent = showCompany ? "Company name: On" : "Company name: Off";
+  companyToggleBtn.title = showCompany
+    ? "Hide the company name line above each headline"
+    : "Show the company name line above each headline";
+}
+companyToggleBtn.addEventListener("click", () => {
+  showCompany = !showCompany;
+  try { localStorage.setItem("scanx_show_company", showCompany ? "1" : "0"); } catch (e) {}
+  updateCompanyBtnLabel();
+  render();
+});
+updateCompanyBtnLabel();
 
 // ---------- theme selector: Dark / Light / Claude Light / Claude Dark ----------
 const themeSelect = document.getElementById("themeSelect");
@@ -693,16 +741,26 @@ function renderItem(it, dateStr) {
   const rank = dayRankById[it.id];
   const starred = favoriteIds.has(it.id);
 
-  return `
-    <div class="item" data-date="${dateStr || ""}">
-      <div class="item-top">
-        <span class="symbol">${escapeHtml(it.symbol || "")}</span>
-        <span style="display:flex; align-items:center; gap:8px;">
+  const timeAndStar = `
+        <span class="ts-group">
           <span class="time">${formatTime(it)}</span>
           <button class="star-btn ${starred ? "starred" : ""}" data-id="${escapeAttr(it.id)}" title="${starred ? "Remove from watchlist" : "Add to watchlist"}">${starred ? "\u2605" : "\u2606"}</button>
-        </span>
+        </span>`;
+
+  // Company line ON: symbol on its own line, time + star at its right (original look).
+  // Company line OFF (default): no symbol line; time + star sit at the right of the headline row.
+  const topHtml = showCompany
+    ? `<div class="item-top">
+        <span class="symbol">${escapeHtml(it.symbol || "")}</span>${timeAndStar}
       </div>
-      <div class="headline">${headlineHtml}</div>
+      <div class="headline">${headlineHtml}</div>`
+    : `<div class="headline-row">
+        <div class="headline">${headlineHtml}</div>${timeAndStar}
+      </div>`;
+
+  return `
+    <div class="item" data-date="${dateStr || ""}">
+      ${topHtml}
       ${it.summary ? `<div class="summary">${escapeHtml(it.summary)}</div>` : ""}
       <div class="meta">
         <span class="dot ${sentiment}"></span>
