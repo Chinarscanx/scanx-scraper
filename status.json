@@ -1,6 +1,6 @@
 {
-  "status": "ok",
-  "message": "Synced 2 new item(s).",
-  "new_items": 2,
-  "last_attempt_utc": "2027-01-01T02:31:21.738702+00:00"
+  "status": "error",
+  "message": "Unexpected error: 502 Server Error: Bad Gateway for url: https://news-live.dhan.co/v3/news/getLiveNews",
+  "new_items": 0,
+  "last_attempt_utc": "2027-01-01T02:40:08.723152+00:00"
 }
